@@ -1,0 +1,166 @@
+body {
+  background: linear-gradient(135deg, #eef2f3, #dfe9f3);
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* navbar */
+
+.navbar {
+  background: white;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  padding: 12px 0;
+}
+
+.navbar-brand {
+  font-size: 24px;
+  font-weight: bold;
+  color: #0d6efd ;
+}
+
+.nav-link {
+  color: #333 ;
+  font-weight: 500;
+  margin-left: 15px;
+}
+
+.nav-link:hover {
+  color: #0d6efd ;
+}
+
+/* hero-section */
+.hero-section {
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #0d6efd, #6610f2);
+  /* background-image: url("../assets/main.png"); */
+}
+
+.open-account-btn {
+  background: linear-gradient(90deg, #FFC107, #FF9800);
+  color: #000;
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.open-account-btn:hover {
+  background-color: #ffb300;
+  transform: scale(1.05);
+}
+
+.bold {
+  font-weight: bold;
+}
+
+.gradient-text {
+  background: linear-gradient(45deg, #ffd700, #ff7b00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-img {
+  max-height: 400px;
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0); }
+}
+
+/* our services */
+nav nav-tabs {
+ padding-top: 10px;
+}
+
+/* about */
+.about-hero {
+  background: linear-gradient(135deg, #0d6efd, #6610f2);
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.about-hero p {
+  color: #e0e0e0;
+}
+
+/* hero-section our sercives */
+
+.services-section{
+  background-image: url("../assets/ourservice.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 80vh;
+}
+
+
+/* Only Support Page CSS */
+
+.support-page {
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.support-hero {
+  background: linear-gradient(135deg, #0d6efd, #0a58ca);
+  padding: 80px 20px;
+  color: #fff;
+}
+
+.support-hero h1 {
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.support-hero p {
+  font-size: 1.1rem;
+  margin-top: 10px;
+}
+
+.support-page .card {
+  border: none;
+  border-radius: 18px;
+  transition: 0.3s ease;
+}
+
+.support-page .card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+.support-page .form-control {
+  border-radius: 12px;
+  padding: 12px 15px;
+}
+
+.support-page textarea.form-control {
+  resize: none;
+}
+
+.support-page .btn-primary {
+  border-radius: 30px;
+  padding: 10px 30px;
+  font-weight: 600;
+}
+
+.support-page .accordion-item {
+  border: none;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.support-page .accordion-button {
+  font-weight: 600;
+}
+
+.support-page .accordion-button:not(.collapsed) {
+  background-color: #eaf2ff;
+  color: #0d6efd;
+}
+
