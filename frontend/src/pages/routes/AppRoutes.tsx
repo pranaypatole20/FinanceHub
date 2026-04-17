@@ -7,6 +7,7 @@ import Login from "../login";
 import About from "../about";
 import CreateAccount from "../Register/createaccount";
 import Support from "../support";
+import Dashboard from "../../dashboard/dashboard";
 
 const AppRoutes: React.FC = () => {
   return (
@@ -16,6 +17,9 @@ const AppRoutes: React.FC = () => {
       <Route path="/about" element={<About />} />
       <Route path="/create-account" element={<CreateAccount />} />
       <Route path="/support" element={<Support />} />
+
+      <Route path="/dashboard" element={<Dashboard />} />
+
     </Routes>
   );
 };

@@ -22,6 +22,8 @@ const LoginForm: React.FC = () => {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
     console.log("Login Data:", form);
+
+    navigate("/dashboard");  // when the user Enter Details and Login it Redirect to the Dashboard Page.
   };
 
   return (
