@@ -1,0 +1,57 @@
+/* Page */
+.statements-page {
+  padding: 25px;
+  background: #f8fafc;
+  min-height: 100vh;
+}
+
+/* Header */
+.statements-page h3 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+/* Tabs */
+.nav-tabs .nav-link {
+  border: none;
+  color: #64748b;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 8px;
+}
+
+.nav-tabs .nav-link.active {
+  background: #2563eb;
+  color: white;
+}
+
+/* Card */
+.card {
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+/* Table */
+.table th {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.table td {
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+
+/* Modal */
+.modal-content {
+  border-radius: 12px;
+}
+
+.form-control,
+.form-select {
+  border-radius: 8px;
+}

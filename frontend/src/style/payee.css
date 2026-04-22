@@ -1,0 +1,192 @@
+/* PAYEES PAGE SPACING */
+.payees-page {
+  padding: 20px;
+  background: #f1f5f9;
+  min-height: 100vh;
+}
+
+/* HEADER */
+.payees-page h2 {
+  font-size: 34px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.payees-page small {
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* BUTTONS */
+.payees-page .btn {
+  border-radius: 10px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.payees-page .btn:hover {
+  transform: translateY(-2px);
+}
+
+.payees-page .btn-primary {
+  background: #0d6efd;
+  border: none;
+}
+
+/* SUMMARY CARDS */
+.payees-page .card {
+  border: none;
+  border-radius: 16px;
+  transition: 0.2s ease;
+  margin-bottom: 20px;
+}
+
+.payees-page .card.shadow-sm {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.payees-page .card:hover {
+  transform: translateY(-3px);
+}
+
+.payees-page .card p {
+  color: #6b7280;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.payees-page .card h3 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Space between cards and table */
+.payees-page .row.g-3.mb-4 {
+  margin-bottom: 45px ;
+}
+
+/* TABLE SECTION */
+.payees-page .table-card{
+  margin-top: 25px;
+}
+
+.payees-page .card-body {
+  padding: 20px;
+}
+
+.payees-page .table {
+  margin-bottom: 0;
+}
+
+.payees-page .table thead {
+  background: #f8fafc;
+}
+
+.payees-page .table thead th {
+  font-size: 14px;
+  color: #475569;
+  border-bottom: none;
+}
+
+.payees-page .table td {
+  font-size: 14px;
+  color: #1e293b;
+  border-color: #eef2f7;
+  vertical-align: middle;
+}
+
+.payees-page .table tr:hover {
+  background: #f8fafc;
+}
+
+.payees-page .table small {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* BADGES */
+.payees-page .badge {
+  padding: 7px 14px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ACTION BUTTONS */
+.payees-page .btn-sm {
+  border-radius: 8px;
+  padding: 5px 12px;
+}
+
+.payees-page .btn-info {
+  color: #fff;
+}
+
+.payees-page .btn-warning {
+  color: #111827;
+}
+
+.payees-page .btn-danger,
+.payees-page .btn-success {
+  color: #fff;
+}
+
+/* MODAL */
+.payees-page .modal-content {
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.payees-page .modal-header {
+  background: linear-gradient(90deg, #0d6efd, #0b3d91);
+  color: white;
+  border-bottom: none;
+}
+
+.payees-page .modal-title,
+.payees-page .modal-header h5 {
+  font-weight: 600;
+}
+
+.payees-page .btn-close {
+  filter: brightness(0) invert(1);
+}
+
+/* FORM */
+.payees-page .form-control,
+.payees-page .form-select {
+  border-radius: 10px;
+  padding: 10px 12px;
+  border: 1px solid #dbe2ea;
+}
+
+.payees-page .form-control:focus,
+.payees-page .form-select:focus {
+  border-color: #0d6efd;
+  box-shadow: none;
+}
+
+/* 
+   EMPTY STATE
+ */
+.payees-page .text-muted {
+  font-size: 14px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .payees-page h2 {
+    font-size: 26px;
+  }
+
+  .payees-page .card h3 {
+    font-size: 22px;
+  }
+
+  .payees-page .table {
+    min-width: 850px;
+    
+  }
+}

@@ -57,7 +57,7 @@ const Support: React.FC = () => {
           <div className="row g-4 text-center">
             <div className="col-md-4">
               <div className="card shadow border-0 p-4 h-100">
-                <h3> Call Us</h3>
+                <h3> 📞 Call Us</h3>
                 <p className="text-muted">24/7 Toll Free Support</p>
                 <h5>1800-123-4567</h5>
               </div>
@@ -65,9 +65,17 @@ const Support: React.FC = () => {
 
             <div className="col-md-4">
               <div className="card shadow border-0 p-4 h-100">
-                <h3>Email Us</h3>
+                <h3> 📧 Email Us</h3>
                 <p className="text-muted">Get quick email assistance</p>
                 <h5>support@smartbank.com</h5>
+              </div>
+            </div>
+
+            <div className="col-md-4">
+              <div className="card shadow border-0 p-4 h-100">
+                <h3>💬 Chat With Us </h3>
+                <p className="text-muted">Instant support via live chat</p>
+                <button className="btn btn-primary">Start Chat</button>
               </div>
             </div>
           </div>
