@@ -9,7 +9,9 @@ interface LoginFormData {
 
 const LoginForm: React.FC = () => {
     const navigate = useNavigate();
-
+    const [submitMessage, setSubmitMessage] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+   
     const [form, setForm] = useState<LoginFormData>({
         email: "",
         password: "",
@@ -19,11 +21,51 @@ const LoginForm: React.FC = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
-    e.preventDefault();
-    console.log("Login Data:", form);
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+   
 
-    navigate("/dashboard");  // when the user Enter Details and Login it Redirect to the Dashboard Page.
+    const form = event.currentTarget;
+     console.log("Login Data:", form);
+    const formData = new FormData(form);
+
+    const payload = {
+      email: String(formData.get("email") || ""),
+      password: String(formData.get("password") || ""),
+    };
+
+    setSubmitMessage("");
+
+    try {
+      setIsSubmitting(true);
+      const response = await fetch("http://localhost:5000/api/v1/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        setSubmitMessage(result?.message || "Login failed");
+        return;
+      }
+
+      const customerId = result?.data?.customer_id;
+      if (customerId != null) {
+        sessionStorage.setItem("customerId", String(customerId));
+      }
+
+      setSubmitMessage(result?.message || "Login successful");
+      navigate("/dashboard");
+    } catch {
+      setSubmitMessage("Unable to connect to backend API");
+    } finally {
+      setIsSubmitting(false);
+    }
+      // when the user Enter Details and Login it Redirect to the Dashboard Page.
   };
 
   return (

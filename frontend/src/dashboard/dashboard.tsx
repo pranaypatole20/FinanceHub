@@ -12,7 +12,36 @@ import Settings from "../dashboard-pages/settings";
 const Dashboard = () => {
   const navigate = useNavigate();
   const [activePage, setActivePage] = useState("dashboard");
+  const [submitMessage, setSubmitMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const handleLogout = async () => {
+    
+    try {
+      setIsSubmitting(true);
+      const response = await fetch("http://localhost:5000/api/v1/logout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        setSubmitMessage(result?.message || "Logout failed");
+        return;
+      }
+
+      setSubmitMessage(result?.message || "Logout successful");
+      navigate("/login");
+    } catch {
+      setSubmitMessage("Unable to connect to backend API");
+    } finally {
+      setIsSubmitting(false);
+    }
+      
+  };
   return (
     <div className="container-fluid p-0 dashboard-container">
       <div className="row min-vh-100">
@@ -40,7 +69,7 @@ const Dashboard = () => {
 
                 <button
                   className="btn btn-light btn-sm mobile-logout"
-                  onClick={() => navigate("/login")}
+                  onClick={() =>handleLogout}
                 >
                   Logout
                 </button>
@@ -93,7 +122,7 @@ const Dashboard = () => {
 
                 <button
                   className="btn btn-light w-100 logout-btn"
-                  onClick={() => navigate("/login")}
+                  onClick={() => handleLogout()}
                 >
                   Logout
                 </button>
