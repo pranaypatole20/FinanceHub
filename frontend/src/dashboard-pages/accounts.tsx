@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../style/accounts.css";
 
@@ -19,23 +19,11 @@ type Account = {
 export default function Accounts() {
   const today = new Date().toISOString().split("T")[0];
 
-  const initial: Account[] = [
-    {
-      id: 1,
-      name: "Pranay Patole",
-      accountType: "Savings",
-      accountNumber: "ACC10024578",
-      email: "pranay@example.com",
-      phone: "9876543210",
-      pan: "ABCDE1234F",
-      aadhaar: "123412341234",
-      deposit: 120000,
-      status: "ACTIVE",
-      openingDate: today,
-    },
-  ];
+  const customerId = sessionStorage.getItem("customerId");
 
-  const [accounts, setAccounts] = useState<Account[]>(initial);
+  const API_URL = "http://localhost:5000/api/v1/accounts";
+
+  const [accounts, setAccounts] = useState<Account[]>([]);
 
   const [formData, setFormData] = useState<Account>({
     id: 0,
@@ -51,12 +39,47 @@ export default function Accounts() {
     openingDate: today,
   });
 
-  const [view, setView] = useState<Account | null>(null);
   const [editing, setEditing] = useState(false);
 
   const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState("ALL");
-  const [statusFilter, setStatusFilter] = useState("ALL");
+
+  const [typeFilter] = useState("ALL");
+
+  const [statusFilter] = useState("ALL");
+
+  useEffect(() => {
+    fetchAccounts();
+  }, []);
+
+  const fetchAccounts = async () => {
+    try {
+      const response = await fetch(
+        `${API_URL}/customer/${customerId}`
+      );
+
+      const result = await response.json();
+
+      if (response.ok) {
+        const formatted = result.data.map((a: any) => ({
+          id: a.account_id,
+          name: "Customer",
+          accountType: a.account_type,
+          accountNumber: a.account_number,
+          email: "",
+          phone: "",
+          pan: "",
+          aadhaar: "",
+          deposit: Number(a.available_balance),
+          status: a.status,
+          openingDate: a.created_at?.split("T")[0],
+        }));
+
+        setAccounts(formatted);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const filteredAccounts = useMemo(() => {
     return accounts.filter((a) => {
@@ -65,10 +88,14 @@ export default function Accounts() {
         a.accountNumber.toLowerCase().includes(search.toLowerCase());
 
       const matchType =
-        typeFilter === "ALL" ? true : a.accountType === typeFilter;
+        typeFilter === "ALL"
+          ? true
+          : a.accountType === typeFilter;
 
       const matchStatus =
-        statusFilter === "ALL" ? true : a.status === statusFilter;
+        statusFilter === "ALL"
+          ? true
+          : a.status === statusFilter;
 
       return matchSearch && matchType && matchStatus;
     });
@@ -77,7 +104,10 @@ export default function Accounts() {
   const totals = useMemo(
     () => ({
       count: filteredAccounts.length,
-      balance: filteredAccounts.reduce((sum, item) => sum + item.deposit, ""),
+      balance: filteredAccounts.reduce(
+        (sum, item) => sum + item.deposit,
+        0
+      ),
     }),
     [filteredAccounts]
   );
@@ -104,49 +134,80 @@ export default function Accounts() {
 
     setFormData({
       ...formData,
-      [name]: name === "deposit" ? Number(value) : value,
+      [name]:
+        name === "deposit"
+          ? Number(value)
+          : value,
     });
   };
 
-  const save = () => {
-    if (formData.deposit <= 0) {
-      alert("Please enter valid deposit amount.");
-      return;
+  const save = async () => {
+    try {
+      if (editing) {
+        const response = await fetch(
+          `${API_URL}/${formData.id}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+          }
+        );
+
+        if (!response.ok) {
+          alert("Failed to update");
+          return;
+        }
+      } else {
+        const payload = {
+          customer_id: customerId,
+          accountType: formData.accountType,
+          deposit: formData.deposit,
+        };
+
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          alert("Failed to create account");
+          return;
+        }
+      }
+
+      fetchAccounts();
+
+      setEditing(false);
+
+      reset();
+    } catch (error) {
+      console.error(error);
+
+      alert("Backend connection failed");
     }
-
-    if (editing) {
-      setAccounts(accounts.map((a) => (a.id === formData.id ? formData : a)));
-    } else {
-      const dummyAccNo = "ACC" + Date.now();
-
-      setAccounts([
-        ...accounts,
-        {
-          ...formData,
-          id: Date.now(),
-          accountNumber: dummyAccNo,
-          status: "PENDING",
-          openingDate: today,
-        },
-      ]);
-    }
-
-    setEditing(false);
-    reset();
   };
 
   const edit = (account: Account) => {
     setFormData(account);
+
     setEditing(true);
   };
 
   return (
     <div className="container-fluid">
-      {/* Header */}
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+      {/* HEADER */}
+      <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h2 className="fw-bold m-0">Accounts</h2>
-          <small className="text-muted">Manage all your accounts</small>
+          <h2 className="fw-bold">Accounts</h2>
+          <small className="text-muted">
+            Manage all your accounts
+          </small>
         </div>
 
         <button
@@ -162,83 +223,52 @@ export default function Accounts() {
         </button>
       </div>
 
-      {/* Search + Filters */}
+      {/* SEARCH */}
       <div className="row g-3 mb-4">
         <div className="col-md-4">
           <input
             type="text"
             className="form-control"
-            placeholder="Search by name or account no..."
+            placeholder="Search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) =>
+              setSearch(e.target.value)
+            }
           />
-        </div>
-
-        <div className="col-md-4">
-          <select
-            className="form-select"
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-          >
-            <option value="ALL">All Types</option>
-            <option value="Savings">Savings</option>
-            <option value="Current">Current</option>
-            <option value="Salary">Salary</option>
-            <option value="FD">FD</option>
-          </select>
-        </div>
-
-        <div className="col-md-4">
-          <select
-            className="form-select"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="ALL">All Status</option>
-            <option value="ACTIVE">Active</option>
-            <option value="PENDING">Pending</option>
-            <option value="LOCKED">Locked</option>
-          </select>
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="row g-3 mb-5">
+      {/* CARDS */}
+      <div className="row g-3 mb-4">
         <div className="col-md-4">
           <div className="card p-3 shadow-sm">
-            <p className="mb-1">Total Accounts</p>
+            <p>Total Accounts</p>
             <h3>{totals.count}</h3>
           </div>
         </div>
 
         <div className="col-md-4">
           <div className="card p-3 shadow-sm">
-            <p className="mb-1">Total Balance</p>
-            <h3>₹{totals.balance.toLocaleString()}</h3>
-          </div>
-        </div>
-
-        <div className="col-md-4">
-          <div className="card p-3 shadow-sm">
-            <p className="mb-1">Primary Type</p>
-            <h3>{filteredAccounts[0]?.accountType || "-"}</h3>
+            <p>Total Balance</p>
+            <h3>
+              ₹{totals.balance.toLocaleString()}
+            </h3>
           </div>
         </div>
       </div>
 
-      {/* Accounts Table */}
-      <div className="card shadow-sm table-card">
+      {/* TABLE */}
+      <div className="card shadow-sm">
         <div className="card-body">
           <div className="table-responsive">
             <table className="table align-middle">
               <thead>
                 <tr>
-                  <th>Holder</th>
                   <th>Account No</th>
                   <th>Type</th>
                   <th>Balance</th>
-                  <th>Opening Date</th>
                   <th>Status</th>
+                  <th>Opening Date</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -246,38 +276,21 @@ export default function Accounts() {
               <tbody>
                 {filteredAccounts.map((a) => (
                   <tr key={a.id}>
-                    <td>{a.name}</td>
                     <td>{a.accountNumber}</td>
+
                     <td>{a.accountType}</td>
-                    <td>₹{a.deposit.toLocaleString()}</td>
-                    <td>{a.openingDate}</td>
 
                     <td>
-                      <span
-                        className={`badge ${
-                          a.status === "ACTIVE"
-                            ? "bg-success"
-                            : a.status === "LOCKED"
-                            ? "bg-danger"
-                            : "bg-warning text-dark"
-                        }`}
-                      >
-                        {a.status}
-                      </span>
+                      ₹{a.deposit.toLocaleString()}
                     </td>
 
-                    <td className="d-flex gap-2 flex-wrap">
-                      <button
-                        className="btn btn-sm btn-info"
-                        data-bs-toggle="modal"
-                        data-bs-target="#viewModal"
-                        onClick={() => setView(a)}
-                      >
-                        View
-                      </button>
+                    <td>{a.status}</td>
 
+                    <td>{a.openingDate}</td>
+
+                    <td className="d-flex gap-2">
                       <button
-                        className="btn btn-sm btn-warning"
+                        className="btn btn-warning btn-sm"
                         data-bs-toggle="modal"
                         data-bs-target="#accountModal"
                         onClick={() => edit(a)}
@@ -287,116 +300,75 @@ export default function Accounts() {
                     </td>
                   </tr>
                 ))}
-
-                {filteredAccounts.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="text-center text-muted py-4">
-                      No accounts found.
-                    </td>
-                  </tr>
-                )}
               </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      {/* Add/Edit Modal */}
-      <div className="modal fade" id="accountModal" tabIndex={-1}>
-        <div className="modal-dialog modal-dialog-scrollable">
+      {/* MODAL */}
+      <div
+        className="modal fade"
+        id="accountModal"
+        tabIndex={-1}
+      >
+        <div className="modal-dialog">
           <div className="modal-content">
+
             <div className="modal-header">
               <h5 className="modal-title">
-                {editing ? "Edit Account" : "Add New Account"}
+                {editing
+                  ? "Edit Account"
+                  : "Create Account"}
               </h5>
 
               <button
-                type="button"
                 className="btn-close"
                 data-bs-dismiss="modal"
               ></button>
             </div>
 
             <div className="modal-body">
+
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   save();
                 }}
               >
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="Account Holder Name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  className="form-control mb-2"
-                />
 
                 <select
                   name="accountType"
                   value={formData.accountType}
                   onChange={handleChange}
-                  className="form-select mb-2"
+                  className="form-select mb-3"
                 >
-                  <option value="Savings">Savings</option>
-                  <option value="Current">Current</option>
-                  <option value="Salary">Salary</option>
-                  <option value="FD">FD</option>
+                  <option value="Savings">
+                    Savings
+                  </option>
+
+                  <option value="Current">
+                    Current
+                  </option>
+
+                  <option value="Salary">
+                    Salary
+                  </option>
+
+                  <option value="FD">
+                    FD
+                  </option>
                 </select>
-
-                <input
-                  type="date"
-                  name="openingDate"
-                  value={formData.openingDate}
-                  readOnly
-                  className="form-control mb-2"
-                />
-
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  className="form-control mb-2"
-                />
-
-                <input
-                  type="tel"
-                  name="phone"
-                  placeholder="Mobile Number"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  required
-                  className="form-control mb-2"
-                />
-
-                <input
-                  type="text"
-                  name="pan"
-                  placeholder="PAN Number"
-                  value={formData.pan}
-                  onChange={handleChange}
-                  className="form-control mb-2"
-                />
-
-                <input
-                  type="text"
-                  name="aadhaar"
-                  placeholder="Aadhaar Number"
-                  value={formData.aadhaar}
-                  onChange={handleChange}
-                  className="form-control mb-2"
-                />
 
                 <input
                   type="number"
                   name="deposit"
-                  placeholder="Initial Deposit Amount"
-                  value={formData.deposit === 0 ? "" : formData.deposit}
+                  placeholder="Deposit"
+                  value={
+                    formData.deposit === 0
+                      ? ""
+                      : formData.deposit
+                  }
                   onChange={handleChange}
                   className="form-control mb-3"
                   required
@@ -407,49 +379,13 @@ export default function Accounts() {
                   className="btn btn-success w-100"
                   data-bs-dismiss="modal"
                 >
-                  {editing ? "Update Account" : "Create Account"}
+                  {editing
+                    ? "Update Account"
+                    : "Create Account"}
                 </button>
+
               </form>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* View Modal */}
-      <div className="modal fade" id="viewModal" tabIndex={-1}>
-        <div className="modal-dialog">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title">Account Details</h5>
-
-              <button
-                type="button"
-                className="btn-close"
-                data-bs-dismiss="modal"
-              ></button>
-            </div>
-
-            <div className="modal-body">
-              {view && (
-                <>
-                  <p><strong>Name:</strong> {view.name}</p>
-                  <p><strong>Account Type:</strong> {view.accountType}</p>
-                  <p><strong>Account No:</strong> {view.accountNumber}</p>
-                  <p><strong>Email:</strong> {view.email}</p>
-                  <p><strong>Phone:</strong> {view.phone}</p>
-                  <p><strong>PAN:</strong> {view.pan}</p>
-                  <p><strong>Aadhaar:</strong> {view.aadhaar}</p>
-                  <p><strong>Deposit:</strong> ₹{view.deposit.toLocaleString()}</p>
-                  <p><strong>Opening Date:</strong> {view.openingDate}</p>
-                  <p><strong>Status:</strong> {view.status}</p>
-                </>
-              )}
-            </div>
-
-            <div className="modal-footer">
-              <button className="btn btn-secondary" data-bs-dismiss="modal">
-                Close
-              </button>
             </div>
           </div>
         </div>

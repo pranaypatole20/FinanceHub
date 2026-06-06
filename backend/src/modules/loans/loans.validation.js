@@ -21,19 +21,33 @@ const money2 = z.coerce
 
 const createLoanSchema = z
   .object({
-    loan_type_id: z.coerce.number().int().positive(),
+    loan_type_id: z.coerce.number().int().positive().optional(),
+    loan_type: z.string().min(1).optional(),
     customer_id: z.coerce.number().int().positive(),
     linked_account_id: z.preprocess(
       emptyToUndefined,
       z.coerce.number().int().positive().optional()
     ),
     principal_amount: money2,
+    interest_rate_annual: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().finite().positive().optional()
+    ),
     tenure_months: z.coerce.number().int().positive().max(600),
     start_date: z.preprocess(emptyToUndefined, isoDateString.optional()),
     end_date: z.preprocess(emptyToUndefined, isoDateString.optional()),
     loan_status: z
       .enum(["APPLIED", "APPROVED", "DISBURSED", "ACTIVE", "CLOSED", "NPA", "WRITTEN_OFF"])
       .optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (!value.loan_type_id && !value.loan_type) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "loan_type_id or loan_type is required",
+        path: ["loan_type_id"],
+      });
+    }
   })
   .strict();
 

@@ -1,5 +1,7 @@
 const AppError = require("../../utils/app-error");
+
 const { findAccountById } = require("../accounts/accounts.repository");
+
 const {
   insertBeneficiary,
   findBeneficiariesByAccountId,
@@ -8,6 +10,7 @@ const {
 
 const createBeneficiary = async (payload) => {
   const account = await findAccountById(payload.account_id);
+
   if (!account) {
     throw new AppError("Account not found", 404);
   }
@@ -15,10 +18,12 @@ const createBeneficiary = async (payload) => {
   const beneficiaryId = await insertBeneficiary({
     account_id: payload.account_id,
     beneficiary_name: payload.beneficiary_name,
-    beneficiary_account_number: payload.beneficiary_account_number,
+    beneficiary_account_number:
+      payload.beneficiary_account_number,
     ifsc_code: payload.ifsc_code,
     bank_name: payload.bank_name,
     nickname: payload.nickname,
+    transferred_amount: payload.transferred_amount,
     status: payload.status,
   });
 
@@ -27,9 +32,11 @@ const createBeneficiary = async (payload) => {
 
 const listBeneficiariesByAccountId = async (accountId) => {
   const account = await findAccountById(accountId);
+
   if (!account) {
     throw new AppError("Account not found", 404);
   }
+
   return findBeneficiariesByAccountId(accountId);
 };
 

@@ -1,7 +1,7 @@
 const AppError = require("../../utils/app-error");
 const { findCustomerById } = require("../customers/customers.repository");
 const { findAccountWithCustomer } = require("../accounts/accounts.repository");
-const { findLoanTypeById } = require("./loan-types.repository");
+const { findLoanTypeById, findLoanTypeByName } = require("./loan-types.repository");
 const { insertLoanDocument, findLoanDocuments } = require("./loan-documents.repository");
 const { insertLoan, findLoanById, findLoansByCustomerId } = require("./loans.repository");
 
@@ -19,7 +19,13 @@ const createLoan = async (payload) => {
     throw new AppError("Customer not found", 404);
   }
 
-  const loanType = await findLoanTypeById(payload.loan_type_id);
+  let loanType = null;
+  if (payload.loan_type_id) {
+    loanType = await findLoanTypeById(payload.loan_type_id);
+  } else if (payload.loan_type) {
+    loanType = await findLoanTypeByName(payload.loan_type);
+  }
+
   if (!loanType || String(loanType.status).toUpperCase() !== "ACTIVE") {
     throw new AppError("Loan type not found or inactive", 400);
   }
@@ -51,7 +57,9 @@ const createLoan = async (payload) => {
 
   const principal = toMoney2(payload.principal_amount);
   const disbursed = 0;
-  const rate = toRate4(loanType.roi);
+  const rate = payload.interest_rate_annual
+    ? toRate4(payload.interest_rate_annual)
+    : toRate4(loanType.roi);
 
   let loanId;
   try {
@@ -60,7 +68,7 @@ const createLoan = async (payload) => {
       try {
         loanId = await insertLoan({
           loan_account_number: generateLoanAccountNumber(),
-          loan_type_id: payload.loan_type_id,
+          loan_type_id: payload.loan_type_id ?? loanType.loan_type_id,
           customer_id: payload.customer_id,
           linked_account_id: payload.linked_account_id ?? null,
           principal_amount: principal,
@@ -98,7 +106,11 @@ const createLoan = async (payload) => {
   if (!saved) {
     throw new AppError("Loan was created but could not be loaded", 500);
   }
-  return saved;
+
+  return {
+    ...saved,
+    loan_type: loanType.loan_type,
+  };
 };
 
 

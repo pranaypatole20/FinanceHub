@@ -38,7 +38,27 @@ const findLoanTypeById = async (loanTypeId) => {
   return rows[0] || null;
 };
 
+const findLoanTypeByName = async (loanTypeName) => {
+  const query = `
+    SELECT
+      loan_type_id,
+      loan_type,
+      roi,
+      min_tenure,
+      max_tenure,
+      status,
+      created_date,
+      updated_date
+    FROM loan_types
+    WHERE loan_type = ?
+    LIMIT 1
+  `;
+  const [rows] = await pool.execute(query, [loanTypeName]);
+  return rows[0] || null;
+};
+
 module.exports = {
   listActiveLoanTypes,
   findLoanTypeById,
+  findLoanTypeByName,
 };

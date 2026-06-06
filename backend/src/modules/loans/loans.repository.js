@@ -19,7 +19,7 @@ const insertLoan = async (row) => {
 
   const values = [
     row.loan_account_number,
-    row.loan_type_id,
+    row.loan_type_id ?? null,
     row.customer_id,
     row.linked_account_id ?? null,
     row.principal_amount,

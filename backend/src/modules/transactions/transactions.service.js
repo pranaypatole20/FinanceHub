@@ -16,13 +16,14 @@ const createTransaction = async (payload) => {
   if (!Number.isFinite(amount) || amount <= 0) {
     throw new AppError("Invalid payment amount", 400);
   }
-  
-  const transaction_type = payload.transaction_type;
-  if (transaction_type.toLowerCase() !== "credit"
-       && transaction_type.toLowerCase() !== "debit") {
+
+  const transaction_type = String(payload.transaction_type ?? "Debit").trim();
+  const normalizedType = transaction_type[0].toUpperCase() + transaction_type.slice(1).toLowerCase();
+
+  if (!["Credit", "Debit"].includes(normalizedType)) {
     throw new AppError("Invalid transaction type", 400);
   }
-  
+
   const account = await findAccountWithCustomer(payload.from_account_id);
   if (!account) {
     throw new AppError("Debit account not found", 404);
@@ -67,7 +68,7 @@ const createTransaction = async (payload) => {
         beneficiary_id: payload.beneficiary_id,
         amount,
         currency_code: payload.currency_code ?? "INR",
-        transaction_type: payload.transaction_type ?? "Credit",
+        transaction_type: normalizedType,
         status: payload.status ?? "COMPLETED",
         payment_channel: payload.payment_channel ?? "NETBANKING",
         remarks: payload.remarks,

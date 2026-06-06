@@ -59,15 +59,18 @@ const findTransactionByCustomerId = async (customerId, connection = null) => {
   const executor = connection || pool;
 
   const query1 = `
-    SELECT
-      account_id,
-      account_number,
-      customer_id
+    SELECT account_id
     FROM accounts
     WHERE customer_id = ?
-    ORDER BY created_at DESC  
   `;
-  const [accountRow] = await executor.execute(query1, [customerId]);
+  const [accountRows] = await executor.execute(query1, [customerId]);
+
+  if (!Array.isArray(accountRows) || accountRows.length === 0) {
+    return [];
+  }
+
+  const accountIds = accountRows.map((row) => row.account_id);
+  const placeholders = accountIds.map(() => "?").join(", ");
 
   const query = `
     SELECT
@@ -79,20 +82,23 @@ const findTransactionByCustomerId = async (customerId, connection = null) => {
       t.currency_code,
       t.transaction_type,
       t.status,
-      t.payment_channel,  
+      t.payment_channel,
       t.remarks,
       t.created_at,
       t.updated_at,
       b.beneficiary_name,
       b.beneficiary_account_number
     FROM transactions as t
-    LEFT JOIN beneficiaries as b ON t.beneficiary_id = b.beneficiary_id   
-    WHERE 
-    (t.from_account_id = ? OR t.beneficiary_id = ?)
-    ORDER BY created_at DESC  
+    LEFT JOIN beneficiaries as b ON t.beneficiary_id = b.beneficiary_id
+    WHERE t.customer_id = ?
+      OR t.from_account_id IN (${placeholders})
+    ORDER BY t.created_at DESC
   `;
-  // console.log("Executing query to find transactions for account_id:", accountRow[0].account_id);
-  const [rows] = await executor.execute(query, [accountRow[0].account_id, accountRow[0].account_id]);
+
+  const [rows] = await executor.execute(
+    query,
+    [customerId, ...accountIds]
+  );
   return rows;
 };
 

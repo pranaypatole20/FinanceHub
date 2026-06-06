@@ -9,8 +9,9 @@ const insertBeneficiary = async (row) => {
       ifsc_code,
       bank_name,
       nickname,
+      transferred_amount,
       status
-    ) VALUES (?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `;
 
   const values = [
@@ -20,6 +21,7 @@ const insertBeneficiary = async (row) => {
     row.ifsc_code ?? null,
     row.bank_name ?? null,
     row.nickname ?? null,
+    row.transferred_amount ?? 0,
     row.status ?? "ACTIVE",
   ];
 
@@ -37,6 +39,7 @@ const findBeneficiariesByAccountId = async (accountId) => {
       ifsc_code,
       bank_name,
       nickname,
+      transferred_amount,
       status,
       created_at,
       updated_at
@@ -44,6 +47,7 @@ const findBeneficiariesByAccountId = async (accountId) => {
     WHERE account_id = ?
     ORDER BY beneficiary_id ASC
   `;
+
   const [rows] = await pool.execute(query, [accountId]);
   return rows;
 };
@@ -58,6 +62,7 @@ const findBeneficiaryById = async (beneficiaryId) => {
       ifsc_code,
       bank_name,
       nickname,
+      transferred_amount,
       status,
       created_at,
       updated_at
@@ -65,7 +70,9 @@ const findBeneficiaryById = async (beneficiaryId) => {
     WHERE beneficiary_id = ?
     LIMIT 1
   `;
+
   const [rows] = await pool.execute(query, [beneficiaryId]);
+
   return rows[0] || null;
 };
 

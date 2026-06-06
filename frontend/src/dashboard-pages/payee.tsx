@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 type Payee = {
@@ -14,34 +14,12 @@ type Payee = {
 };
 
 export default function Payees() {
+  const API_URL = "http://localhost:5000/api/v1/beneficiaries";
+  const ACCOUNT_ID = 1;
   const today = new Date().toISOString().split("T")[0];
 
-  const initialPayees: Payee[] = [
-    {
-      id: 1,
-      name: "Pranay Patole",
-      accountNumber: "ACC10024578",
-      bankName: "FinanceHub",
-      ifsc: "FHN0004567",
-      addedOn: today,
-      transferredAmount: 3000,
-      status: "Active",
-      favorite: false,
-    },
-    {
-      id: 2,
-      name: "Rahul Sharma",
-      accountNumber: "ACC10024500",
-      bankName: "FinanceHub",
-      ifsc: "FHN0001234",
-      addedOn: today,
-      transferredAmount: 5000,
-      status: "Active",
-      favorite: true,
-    },
-  ];
 
-  const [payees, setPayees] = useState<Payee[]>(initialPayees);
+  const [payees, setPayees] = useState<Payee[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [viewPayee, setViewPayee] = useState<Payee | null>(null);
   const [editing, setEditing] = useState(false);
@@ -59,6 +37,43 @@ export default function Payees() {
   };
 
   const [form, setForm] = useState<Payee>(emptyForm);
+
+  const fetchPayees = async () => {
+  try {
+    const response = await fetch(
+      `${API_URL}/account/${ACCOUNT_ID}`
+    );
+
+    const result = await response.json();
+
+    if (result.success) {
+      const formattedData = result.data.map((item: any) => ({
+        id: item.beneficiary_id,
+        name: item.beneficiary_name,
+        accountNumber: item.beneficiary_account_number,
+        bankName: item.bank_name || "",
+        ifsc: item.ifsc_code || "",
+        addedOn: item.created_at
+          ? item.created_at.split("T")[0]
+          : today,
+        transferredAmount: 0,
+        status:
+          item.status === "ACTIVE"
+            ? "Active"
+            : "Inactive",
+        favorite: false,
+      }));
+
+      setPayees(formattedData);
+    }
+  } catch (error) {
+    console.error(error); 
+  }
+  };
+
+  useEffect(() => {
+    fetchPayees();
+  }, []);
 
   const summary = useMemo(
     () => ({
@@ -89,27 +104,48 @@ export default function Payees() {
     }));
   };
 
-  const savePayee = (e: React.FormEvent) => {
-    e.preventDefault();
+ const savePayee = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  try {
+      const payload = {
+      account_id: ACCOUNT_ID,
+      beneficiary_name: form.name,
+      beneficiary_account_number: form.accountNumber,
+      ifsc_code: form.ifsc.toUpperCase(),
+      bank_name: form.bankName,
+      nickname: form.name,
+      transferred_amount: form.transferredAmount,
+      status: "ACTIVE",
+    };
 
     if (editing) {
-      setPayees((prev) =>
-        prev.map((p) => (p.id === form.id ? form : p))
-      );
-    } else {
-      setPayees((prev) => [
-        ...prev,
-        {
-          ...form,
-          id: Date.now(),
+      await fetch(`${API_URL}/${form.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
         },
-      ]);
+        body: JSON.stringify(payload),
+      });
+    } else {
+      await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
     }
+
+    await fetchPayees();
 
     setShowModal(false);
     setEditing(false);
     setForm(emptyForm);
-  };
+  } catch (error) {
+    console.error(error);
+  }
+};
 
   const editPayee = (payee: Payee) => {
     setForm(payee);
@@ -117,9 +153,17 @@ export default function Payees() {
     setShowModal(true);
   };
 
-  const deletePayee = (id: number) => {
-    setPayees((prev) => prev.filter((p) => p.id !== id));
-  };
+ const deletePayee = async (id: number) => {
+  try {
+    await fetch(`${API_URL}/${id}`, {
+      method: "DELETE",
+    });
+
+    await fetchPayees();
+  } catch (error) {
+    console.error(error);
+  }
+};
 
   return (
     <div className="payees-page p-4">
